@@ -67,4 +67,13 @@ public class OrderTest {
 
     assertEquals(CHICKEN_VINDALOO_PRICE.multiply(10), order.getOrderTotal());
   }
+
+  @Test
+  public void shouldCancelOrderAwaitingApproval() {
+    order.cancel();
+    assertEquals(OrderState.CANCEL_PENDING, order.getState());
+
+    order.noteCancelled();
+    assertEquals(OrderState.CANCELLED, order.getState());
+  }
 }

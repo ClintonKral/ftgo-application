@@ -86,6 +86,7 @@ public class Order {
 
   public List<OrderDomainEvent> cancel() {
     switch (state) {
+      case APPROVAL_PENDING:
       case APPROVED:
         this.state = OrderState.CANCEL_PENDING;
         return emptyList();
@@ -106,6 +107,7 @@ public class Order {
 
   public List<OrderDomainEvent> noteCancelled() {
     switch (state) {
+      case APPROVED:
       case CANCEL_PENDING:
         this.state = OrderState.CANCELLED;
         return singletonList(new OrderCancelled());
