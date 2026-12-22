@@ -67,4 +67,28 @@ public class OrderTest {
 
     assertEquals(CHICKEN_VINDALOO_PRICE.multiply(10), order.getOrderTotal());
   }
+
+  @Test
+  public void shouldCancelOrderAwaitingApproval() {
+    order.cancel();
+    assertEquals(OrderState.CANCEL_PENDING, order.getState());
+
+    order.noteCancelled();
+    assertEquals(OrderState.CANCELLED, order.getState());
+  }
+
+  @Test
+  public void shouldReturnOrderAwaitingApprovalToAwaitingApprovalWhenCancelIsUndone() {
+    order.cancel();
+    order.undoPendingCancel();
+    assertEquals(OrderState.APPROVAL_PENDING, order.getState());
+  }
+
+  @Test
+  public void shouldReturnApprovedOrderToApprovedWhenCancelIsUndone() {
+    order.noteApproved();
+    order.cancel();
+    order.undoPendingCancel();
+    assertEquals(OrderState.APPROVED, order.getState());
+  }
 }
