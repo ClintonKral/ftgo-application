@@ -42,6 +42,10 @@ public class Order {
   @Enumerated(EnumType.STRING)
   private OrderState state;
 
+  // The state cancel() moved the order out of, so undoPendingCancel() can put it back.
+  @Enumerated(EnumType.STRING)
+  private OrderState stateBeforeCancel;
+
   private Long consumerId;
   private Long restaurantId;
 
@@ -88,6 +92,7 @@ public class Order {
     switch (state) {
       case APPROVAL_PENDING:
       case APPROVED:
+        this.stateBeforeCancel = state;
         this.state = OrderState.CANCEL_PENDING;
         return emptyList();
       default:
@@ -98,7 +103,9 @@ public class Order {
   public List<OrderDomainEvent> undoPendingCancel() {
     switch (state) {
       case CANCEL_PENDING:
-        this.state = OrderState.APPROVED;
+        // An order that went cancel-pending before stateBeforeCancel existed could only have been approved.
+        this.state = stateBeforeCancel == null ? APPROVED : stateBeforeCancel;
+        this.stateBeforeCancel = null;
         return emptyList();
       default:
         throw new UnsupportedStateTransitionException(state);
@@ -108,6 +115,7 @@ public class Order {
   public List<OrderDomainEvent> noteCancelled() {
     switch (state) {
       case CANCEL_PENDING:
+        this.stateBeforeCancel = null;
         this.state = OrderState.CANCELLED;
         return singletonList(new OrderCancelled());
       default:

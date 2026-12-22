@@ -76,4 +76,19 @@ public class OrderTest {
     order.noteCancelled();
     assertEquals(OrderState.CANCELLED, order.getState());
   }
+
+  @Test
+  public void shouldReturnOrderAwaitingApprovalToAwaitingApprovalWhenCancelIsUndone() {
+    order.cancel();
+    order.undoPendingCancel();
+    assertEquals(OrderState.APPROVAL_PENDING, order.getState());
+  }
+
+  @Test
+  public void shouldReturnApprovedOrderToApprovedWhenCancelIsUndone() {
+    order.noteApproved();
+    order.cancel();
+    order.undoPendingCancel();
+    assertEquals(OrderState.APPROVED, order.getState());
+  }
 }
